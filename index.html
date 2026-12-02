@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduNest | Smart Institute Management Portal</title>
+<style>
+:root{--navy:#0b1f4b;--navy2:#13306b;--blue:#1d4ed8;--bg:#f3f5f9;--tx:#1b2438;--mut:#5d6882;--line:#dfe4ee;--ok:#18794e;--warn:#b7791f;--bad:#c53030}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.45}
+h2{margin:0;font-size:22px;color:var(--navy);font-weight:650}h3{margin:0;font-size:15px;color:var(--navy);font-weight:650}
+button,input,select{font:inherit;color:inherit}
+input,select{padding:8px 10px;border:1px solid #c7cfe0;border-radius:6px;background:#fff;max-width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid #9db8f5;outline-offset:1px}
+button{padding:8px 16px;border:1px solid var(--blue);border-radius:6px;background:var(--blue);color:#fff;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(1.08)}button.sec{background:#fff;color:var(--navy);border-color:#c7cfe0}button.sm{padding:4px 10px;font-size:12px}button.danger{background:#fff;color:var(--bad);border-color:#e3b4b4}
+.muted{color:var(--mut)}.small{font-size:12px}.bad{color:var(--bad)}.ok{color:var(--ok)}.wrn{color:var(--warn)}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#e8edf6;padding:16px}
+.lcard{display:flex;width:min(880px,100%);background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 12px 36px #0b1f4b2e}
+.lleft{flex:1;background:var(--navy);color:#fff;padding:44px 38px;display:flex;flex-direction:column;justify-content:center}
+.lleft svg{width:120px;height:120px}.lleft h1{margin:22px 0 6px;font-size:46px;letter-spacing:.3px}.lleft p{margin:0;color:#b9c8f5;font-size:16px}
+.lright{flex:1;padding:44px 40px}.lright h2{font-size:24px}.lright p{margin:4px 0 18px;color:var(--mut)}
+.seg{display:inline-flex;border:1px solid #c7cfe0;border-radius:8px;overflow:hidden;margin:0 0 14px;background:#fff}.seg button{border:0;border-radius:0;background:#fff;color:var(--navy);padding:8px 18px}.seg button.on{background:var(--navy);color:#fff}
+#rt{display:flex;width:100%}#rt button{flex:1}
+.lright input{width:100%;margin:6px 0;padding:11px 12px}#go{width:100%;margin-top:10px;padding:11px;background:var(--navy);border-color:var(--navy)}
+/* shell */
+#app{display:none}
+#top{position:fixed;top:0;left:0;right:0;height:56px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:0 20px;z-index:5;border-bottom:3px solid var(--blue)}
+#brand{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}#brand:hover b{text-decoration:underline}#brand svg{width:34px;height:34px}#brand b{display:block;font-size:16px;line-height:1.1}#brand small{color:#b9c8f5;font-size:11px}
+.sp{flex:1}#who{text-align:right;line-height:1.2}#who b{display:block;font-size:13px}#who small{color:#b9c8f5;font-size:11px}
+#bell{background:transparent;border:1px solid #ffffff55;padding:6px 12px;font-weight:500}#bdg{font-style:normal;background:#e5484d;color:#fff;border-radius:10px;padding:0 7px;margin-left:6px;font-size:11px;display:none}
+#side{position:fixed;top:56px;bottom:0;left:0;width:220px;background:#fff;border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;overflow:auto;z-index:4}
+#side a{display:block;padding:10px 14px;border-radius:6px;color:#2a3757;cursor:pointer;font-weight:500;border-left:3px solid transparent}
+#side a:hover{background:#eef2fa}#side a.on{background:#e8f0ff;color:var(--blue);border-left-color:var(--blue)}#side #lo{margin-top:auto;border-top:1px solid var(--line);border-radius:0;color:var(--mut)}
+#main{margin:56px 0 0 220px;padding:26px 28px 10px;min-height:calc(100vh - 56px)}
+#foot{margin-left:220px;padding:14px 28px 22px;color:var(--mut);font-size:12px}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.ph p{margin:4px 0 0}
+.tag{display:inline-block;padding:2px 10px;border-radius:12px;background:#e8f0ff;color:var(--blue);font-size:12px;font-weight:600}
+/* components */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:8px;padding:14px 16px}.kpi[data-go]{cursor:pointer}.kpi[data-go]:hover{box-shadow:0 4px 14px #0b1f4b1a}
+.kpi span{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}.kpi b{display:block;font-size:26px;color:var(--navy);margin:4px 0 2px;font-weight:650}.kpi small{color:var(--mut)}
+.kpi.ok{border-top-color:var(--ok)}.kpi.warn{border-top-color:#d69e2e}.kpi.bad{border-top-color:var(--bad)}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.box>h3{margin-bottom:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cols>.box{margin-bottom:16px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #edf0f6;vertical-align:middle}th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:600;white-space:nowrap}tr:last-child td{border-bottom:0}
+.tot td{background:#f3f5f9;font-weight:600}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.Present,.Low,.Completed,.Paid,.Published{background:var(--ok)}.Absent,.High,.Overdue{background:var(--bad)}.Late,.Medium,.Partially{background:#c58a12}.None,.Pending,.Draft{background:#7b869f}.InProgress{background:var(--blue)}
+.k{background:#e8f0ff;color:var(--blue)}.k.personal{background:#e6f4ef;color:var(--ok)}.k.exam{background:#fdf1dc;color:#8a5a0a}
+.bar{background:#e4e9f5;border-radius:4px;height:8px;min-width:80px}.bar i{display:block;height:8px;border-radius:4px;background:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}.inl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:600}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:600}.form .wide{grid-column:1/-1}
+.note{background:#fff8e6;border-left:4px solid #d69e2e;padding:12px 16px;border-radius:6px;margin:16px 0;font-size:13px}.note ul{margin:6px 0 0 18px;padding:0}
+.empty{padding:22px;text-align:center;color:var(--mut);background:#f8f9fc;border-radius:6px}
+.item{display:flex;justify-content:space-between;gap:16px;padding:11px 2px;border-bottom:1px solid #edf0f6}.item:last-child{border:0}.ts{white-space:nowrap;color:var(--mut);font-size:12px;text-align:right}
+.subtabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}.subtabs button{background:none;color:var(--mut);border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-2px;padding:10px 16px;white-space:nowrap}.subtabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tagline{background:#e8f0ff;color:#1a3f9c;padding:8px 12px;border-radius:6px;font-size:13px}.warnline{background:#fff8e6;color:#7a5200;padding:8px 12px;border-radius:6px;font-size:13px}
+.hr{width:90px}#timer{font-size:56px;font-weight:650;color:var(--navy);letter-spacing:2px;margin:6px 0}
+.chart{display:flex;align-items:flex-end;gap:12px;min-height:170px;padding-top:10px}.col{flex:1;max-width:64px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;font-size:12px}.col div{border-radius:4px 4px 0 0;background:var(--blue);min-height:3px}.col small{color:var(--mut)}
+.tt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.day{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}.day h4{margin:0;padding:10px 14px;background:var(--navy);color:#fff;font-weight:600}.day.today h4{background:var(--blue)}
+.cls{margin:10px;padding:10px 12px;border-radius:6px;border-left:4px solid var(--blue);background:#f3f5f9;font-size:13px}.cls b{display:block;color:var(--navy)}.day .empty{margin:10px}
+.wf{display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:start}.wf .ctl{background:#f3f5f9;border:1px solid var(--line);border-radius:10px;padding:18px}.wf .big{font-size:36px;font-weight:650;color:var(--navy);line-height:1.1;margin:4px 0}
+.wf input[type=range]{width:100%;padding:0;accent-color:var(--navy);cursor:pointer}
+.wc{display:flex;align-items:flex-end;gap:7px;height:158px;padding:0 2px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0,transparent 38px,#edf0f6 38px,#edf0f6 39px)}.wc .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--mut);gap:3px}.wc .b i{display:block;width:100%;max-width:30px;border-radius:4px 4px 0 0}
+.fx{display:flex;gap:7px;padding:0 2px}.fx span{flex:1;text-align:center;font-size:11px;color:var(--mut);padding-top:6px;line-height:1.3}.fx b{color:var(--tx);font-weight:600}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:12px 0 4px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+/* student assistant */
+#bot{position:fixed;right:20px;bottom:20px;z-index:20}
+#botb{border-radius:24px;padding:11px 20px;background:var(--navy);border-color:var(--navy);box-shadow:0 6px 18px #0b1f4b40}
+#botp{position:absolute;right:0;bottom:56px;width:380px;max-width:calc(100vw - 24px);height:540px;max-height:calc(100vh - 110px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 44px #0b1f4b33;display:flex;flex-direction:column;overflow:hidden}
+#botp[hidden]{display:none}
+#botp .bh2{background:var(--navy);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}#botp .bh2 b{display:block;font-size:15px}#botp .bh2 small{color:#b9c8f5;font-size:11px;line-height:1.3;display:block;margin-top:2px}
+#botx{background:transparent;border:1px solid #ffffff55;padding:3px 10px;font-size:12px;font-weight:500}
+#botm{flex:1;overflow-y:auto;padding:14px;background:#f8f9fc;display:flex;flex-direction:column;gap:10px}
+.bm{max-width:88%;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.5;word-wrap:break-word}.bm.b{background:#fff;border:1px solid var(--line);align-self:flex-start}.bm.u{background:var(--navy);color:#fff;align-self:flex-end}
+#botc{padding:8px 12px 0;display:flex;gap:6px;flex-wrap:wrap;max-height:112px;overflow-y:auto}#botc:empty{display:none}
+.chipb{background:#fff;color:var(--blue);border:1px solid #bcd0f7;border-radius:14px;padding:4px 10px;font-size:12px;font-weight:500}
+.bi{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.bi input{flex:1}
+@media(max-width:900px){.cols,.wf{grid-template-columns:1fr}}
+@media(max-width:860px){
+ #side{top:56px;bottom:auto;width:auto;right:0;height:46px;flex-direction:row;padding:0 8px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);align-items:center}
+ #side a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;border-radius:0;padding:12px 12px}#side a.on{border-bottom-color:var(--blue)}#side #lo{margin:0;border-top:0}
+ #main{margin:102px 0 0;padding:16px 14px}#foot{margin:0;padding:12px 14px 20px}#who{display:none}#top{padding:0 12px}
+ .lcard{flex-direction:column}.lleft{padding:26px}.lleft svg{width:84px;height:84px}.lleft h1{font-size:34px}.lright{padding:28px 24px}}
+</style></head><body>
+<div id="login"><div class="lcard">
+ <div class="lleft"><div id="llogo"></div><h1>EduNest</h1><p>Smart Institute Management Portal</p></div>
+ <div class="lright"><h2>Sign in</h2><p>Select your role and enter your credentials.</p>
+  <div class="seg" id="rt"><button data-r="student" class="on">Student</button><button data-r="parent">Parent</button><button data-r="teacher">Teacher</button></div>
+  <input id="u" placeholder="User ID" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="go">Sign in</button><p id="lerr" class="bad small"></p></div></div></div>
+<div id="app"><header id="top"><div id="brand"></div><span class="sp"></span><div id="who"></div><button id="bell">Notifications<i id="bdg"></i></button></header>
+ <nav id="side"></nav><main id="main"></main><footer id="foot">EduNest Smart Institute Management Portal. Demonstration environment: all records shown are sample data.</footer></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),TODAY=()=>ymd(new Date());
+const fd=s=>new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+const ft=s=>new Date(s).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const dleft=s=>Math.round((new Date(s+'T00:00:00')-new Date(TODAY()+'T00:00:00'))/864e5);
+const dueTxt=s=>{const n=dleft(s);return n<0?`<span class="bad">Overdue by ${-n} day${-n>1?'s':''}</span>`:n===0?'Due today':n===1?'Due tomorrow':n+' days left'};
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN'),cap=s=>s[0].toUpperCase()+s.slice(1);
+async function api(p,m='GET',b){const r=await fetch('/api'+p,{method:m,headers:{'Content-Type':'application/json'},body:b!==undefined?JSON.stringify(b):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));return j}
+const LOGO='<svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4da3ff"/><stop offset="1" stop-color="#2e5bff"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#lg)"/><path d="M10 28 32 17l22 11-22 11z" fill="#fff"/><path d="M19 35v9c0 3 6 6 13 6s13-3 13-6v-9l-13 6z" fill="#dbe8ff"/><rect x="51" y="29" width="3" height="15" rx="1.5" fill="#ffd24d"/></svg>';
+$('#llogo').innerHTML=LOGO;
+// ---- small UI helpers
+const kpi=(l,v,s='',tone='',go='')=>`<div class="kpi ${tone}"${go?` data-go="${go}"`:''}><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+const chip=(t,c)=>`<span class="chip ${(c||t).replace(/\s/g,'')}">${esc(t)}</span>`;
+const kind=k=>`<span class="chip k ${k}">${k==='exam'?'Exam prep':k==='personal'?'Personal':'College'}</span>`;
+const bar=(p,c='var(--blue)')=>`<div class="bar"><i style="width:${Math.min(100,p||0)}%;background:${c}"></i></div>`;
+const tbl=(h,rows)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+const empty=m=>`<div class="empty">${m}</div>`,box=(t,b,x='')=>`<div class="box"><div class="bh"><h3>${t}</h3>${x}</div>${b}</div>`;
+const sel=(o,v,c,extra='')=>`<select class="${c}" ${extra}>${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+const acol=p=>p>=80?'var(--ok)':p>=70?'#c58a12':'var(--bad)',rcol=p=>p>=60?'var(--ok)':p>=40?'#c58a12':'var(--bad)';
+const PR=['Low','Medium','High'],ST=['Pending','In Progress','Completed'];
+const li=x=>'<li>'+x+'</li>';
+const noteATT='<div class="note"><b>Note</b><ul>'+['80% attendance (theory as well as practical) is compulsory.','This is an electronically generated document based on attendance records uploaded by the concerned faculty.','Discrepancies in attendance records should be communicated through the Subject In-charge, Class In-charge and Head of the Department.'].map(li).join('')+'</ul></div>';
+const noteFEE='<div class="note"><b>Note</b><ul>'+['Fee receipts issued by the Accounts section are considered authentic documents.','Discrepancies related to payable amounts should be communicated to the Accounts section.'].map(li).join('')+'</ul></div>';
+// ---- app shell
+let role='student',me=null,SUBJ=[],DAYS=[],tick=null;const V={};
+$('#rt').onclick=e=>{if(!e.target.dataset.r)return;role=e.target.dataset.r;[...$('#rt').children].forEach(b=>b.classList.toggle('on',b===e.target))};
+$('#go').onclick=async()=>{try{$('#lerr').textContent='';await api('/login','POST',{username:$('#u').value.trim(),password:$('#p').value,role});start()}catch(e){$('#lerr').textContent=e.message}};
+$('#p').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+const NAV={student:['Home','Attendance','Fees','Results','Timetable','Smart Study','Notices'],parent:['Overview','Notices'],teacher:['Overview','Attendance','Exams','Assignments','Timetable','Notices']};
+async function badge(){try{const n=await api('/notifications'),seen=+localStorage.getItem('seen'+me.id)||0,c=n.filter(x=>x.id>seen).length;$('#bdg').textContent=c;$('#bdg').style.display=c?'inline-block':'none'}catch(e){}}
+async function start(){[me,META]=await Promise.all([api('/me'),api('/meta')]);SUBJ=META.subjects;DAYS=META.days;
+ $('#login').style.display='none';$('#app').style.display='block';
+ $('#brand').innerHTML=LOGO+'<div><b>EduNest</b><small>Smart Institute Portal</small></div>';$('#brand').setAttribute('role','link');$('#brand').setAttribute('tabindex','0');$('#brand').setAttribute('title','Go to home page');$('#brand').onclick=()=>show(NAV[me.role][0]);$('#brand').onkeydown=e=>{if(e.key==='Enter')show(NAV[me.role][0])};$('#who').innerHTML=`<b>${esc(me.name)}</b><small>${cap(me.role)}</small>`;
+ $('#side').innerHTML=NAV[me.role].map(t=>`<a data-t="${t}">${t}</a>`).join('')+'<a id="lo">Sign out</a>';
+ $('#side').onclick=async e=>{const a=e.target.closest('a');if(!a)return;if(a.id==='lo'){await api('/logout','POST');location.reload()}else show(a.dataset.t)};
+ $('#bell').onclick=()=>show('Notifications');if(me.role==='student')mountAssistant();badge();setInterval(badge,30000);show(NAV[me.role][0])}
+let META=null;
+function show(t){clearInterval(tick);$$('#side a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));scrollTo(0,0);
+ $('#main').innerHTML='<p class="muted">Loading...</p>';(V[me.role+':'+t]||V['*:'+t])().catch(e=>$('#main').innerHTML='<p class="bad">'+esc(e.message)+'</p>')}
+const head=(t,s='')=>`<div class="ph"><div><h2>${t}</h2>${s?`<p class="muted">${s}</p>`:''}</div></div>`;
+// ---- shared views
+V['*:Notifications']=async()=>{const n=await api('/notifications');try{localStorage.setItem('seen'+me.id,n.length?Math.max(...n.map(x=>x.id)):0)}catch(e){}badge();
+ $('#main').innerHTML=head('Notifications')+box('Recent notifications',n.length?n.map(x=>`<div class="item"><span>${esc(x.message)}</span><span class="ts">${ft(x.ts)}</span></div>`).join(''):empty('No notifications yet.'))};
+V['*:Notices']=async()=>{const a=await api('/announcements');let form='';
+ if(me.role==='teacher'){const st=await api('/teacher/students');form=box('Post announcement',`<div class="form"><label>Batch<select id="nb">${bopt(st)}</select></label><label>Title<input id="nt" maxlength="120"></label><label class="wide">Message<input id="nx" maxlength="2000"></label></div><div class="row"><button id="np">Post announcement</button><span id="nm"></span></div>`)}
+ const ex=me.role==='student'?await api('/student/exams'):[];
+ $('#main').innerHTML=head('Notices')+form+(ex.length?box('Examination schedule',tbl(['Date','Examination','Subject','Maximum marks'],ex.map(e=>`<tr><td>${fd(e.date)}</td><td>${esc(e.name)}</td><td>${esc(e.subject)}</td><td>${e.max_marks}</td></tr>`).join(''))):'')+
+  box('Institute announcements',a.length?a.map(x=>`<div class="item"><span><b>${esc(x.title)}</b><br>${esc(x.body)}</span><span class="ts">${ft(x.ts)}</span></div>`).join(''):empty('No announcements yet.'));
+ if(form)$('#np').onclick=async()=>{try{await api('/teacher/announcements','POST',{batch_id:+$('#nb').value,title:$('#nt').value,body:$('#nx').value});V['*:Notices']()}catch(e){$('#nm').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}};
+const batches=st=>[...new Set(st.map(s=>s.batch_id))],bopt=st=>batches(st).map(b=>`<option value="${b}">${batches(st).length>1?'Batch '+b:'All students'}</option>`).join('');
+// ---- records (student + parent)
+const attHTML=a=>{if(!a.total)return empty('No attendance recorded yet.')+noteATT;
+ const low=a.subjects.filter(s=>s.total&&s.percent<80).length,adv=s=>!s.total?'-':s.percent<80?`Attend ${Math.ceil((0.8*s.total-s.present)/0.2)} more class(es) to reach 80%`:`Safe: you can miss ${Math.floor(s.present/0.8-s.total)} class(es)`;
+ return `<div class="kpis">${kpi('Overall attendance',a.percent+'%','',a.percent>=80?'ok':'bad')}${kpi('Classes attended',a.present+' / '+a.total)}${kpi('Subjects below 80%',low,'',low?'warn':'ok')}</div>`+
+ box('Subject-wise attendance',tbl(['Sr No','Subject','Present','Total classes','Percentage (%)','','What to do'],a.subjects.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.subject)}</td><td>${s.present}</td><td>${s.total}</td><td style="color:${acol(s.percent)}"><b>${s.total?s.percent:'-'}</b></td><td>${s.total?bar(s.percent,acol(s.percent)):''}</td><td class="small">${adv(s)}</td></tr>`).join('')+
+ `<tr class="tot"><td></td><td>Total</td><td>${a.present}</td><td>${a.total}</td><td>${a.percent}</td><td></td><td></td></tr>`))+noteATT};
+const feeHTML=f=>!f?empty('No fee record.'):`<div class="kpis">${kpi('Total fees',inr(f.total))}${kpi('Amount paid',inr(f.paid),'','ok')}${kpi('Balance',inr(f.balance),'',f.balance>0?'warn':'ok')}${kpi('Status',f.status)}</div>`+
+ (f.due_date&&f.balance>0?`<div class="box">Next payment due: <b>${fd(f.due_date)}</b> <span class="muted">(${dueTxt(f.due_date).replace(/<[^>]+>/g,'')})</span></div>`:'')+noteFEE;
+const resHTML=(r,sm)=>{if(!r.length)return empty('No published results yet.');
+ const tm=r.reduce((s,x)=>s+x.max_marks,0),to=+r.reduce((s,x)=>s+x.marks,0).toFixed(2),op=(100*to/tm).toFixed(1),sj={};
+ r.forEach(x=>{const s=sj[x.subject]||(sj[x.subject]={n:0,o:0,t:0});s.n++;s.o+=x.marks;s.t+=x.max_marks});
+ return `<div class="kpis">${kpi('Examinations',r.length)}${kpi('Total marks',to+' / '+tm)}${kpi('Total percentage',op+'%','',op>=60?'ok':op>=40?'warn':'bad')}${kpi('Percentile in batch',sm&&sm.percentile!=null?sm.percentile:'N/A')}</div>`+
+ box('Performance by examination',`<div class="chart">${r.map((x,i)=>`<div class="col" title="${esc(x.subject)}: ${esc(x.name)}"><span>${x.pct}%</span><div style="height:${Math.max(x.pct*1.4,3)}px;background:${rcol(x.pct)}"></div><small>${i+1}</small></div>`).join('')}</div>`,'<span class="muted small">Numbers match the Sr No in the table below</span>')+
+ box('Subject-wise performance',tbl(['Sr No','Subject','Exams','Obtained','Total','%',''],Object.entries(sj).map(([k,s],i)=>{const p=+(100*s.o/s.t).toFixed(1);return `<tr><td>${i+1}</td><td>${esc(k)}</td><td>${s.n}</td><td>${+s.o.toFixed(2)}</td><td>${s.t}</td><td style="color:${rcol(p)}"><b>${p}</b></td><td>${bar(p,rcol(p))}</td></tr>`}).join('')))+
+ box('Examination-wise results and teacher remarks',tbl(['Sr No','Examination','Subject','Date','Marks','%','Remark'],r.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.subject)}</td><td>${fd(x.date)}</td><td>${x.marks} / ${x.max_marks}</td><td style="color:${rcol(x.pct)}"><b>${x.pct}</b></td><td class="small">${esc(x.remark)}</td></tr>`).join('')))};
+const examTable=ex=>ex.length?tbl(['Date','Examination','Subject'],ex.map(e=>`<tr><td>${fd(e.date)}<br><small class="muted">${dueTxt(e.date).replace('Due ','In ').replace('days left','days')}</small></td><td>${esc(e.name)}</td><td>${esc(e.subject)}</td></tr>`).join('')):empty('No upcoming examinations.');
+// ---- student
+V['student:Home']=async()=>{const [a,sm,col,per,f,an,tt,ex]=await Promise.all([api('/student/attendance'),api('/student/summary'),api('/student/study/assignments'),api('/student/personal-assignments'),api('/student/fees'),api('/announcements'),api('/student/timetable'),api('/student/exams')]);
+ const pend=[...col,...per].filter(x=>x.status!=='Completed').sort((x,y)=>x.deadline<y.deadline?-1:x.deadline>y.deadline?1:0),soon=pend.filter(x=>dleft(x.deadline)<=3).length;
+ const dn=DAYS[(new Date().getDay()+6)%7],today=tt.filter(r=>r.day===dn).sort((x,y)=>x.start<y.start?-1:1);
+ $('#main').innerHTML=head('Welcome, '+esc(me.name),new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+
+ `<div class="kpis">${kpi('Attendance',a.percent==null?'-':a.percent+'%',a.total+' classes recorded',a.percent==null?'':a.percent>=80?'ok':'bad','Attendance')}${kpi('Examination score',sm.percent==null?'-':sm.percent+'%',sm.exams+' exam(s) published'+(sm.percentile!=null?', percentile '+sm.percentile:''),'', 'Results')}${kpi('Pending assignments',pend.length,soon+' due within 3 days',soon?'warn':'ok','Smart Study')}${kpi('Fee balance',f?inr(f.balance):'-',f?f.status:'No record',f&&f.balance>0?'warn':'ok','Fees')}</div>`+
+ `<div class="cols">${box('Today\'s classes',today.length?tbl(['Time','Subject','Room'],today.map(r=>`<tr><td>${r.start} - ${r.end}</td><td>${esc(r.subject)}</td><td class="small">${esc(r.room||'')}</td></tr>`).join('')):empty(dn?'No classes scheduled today.':'No classes on Sunday.'),'<a class="small" href="#" data-go="Timetable">Full timetable</a>')}${box('Upcoming examinations',examTable(ex.slice(0,4)))}</div>`+
+ `<div class="cols">${box('Upcoming deadlines',pend.length?tbl(['Assignment','Type','Due','Risk'],pend.slice(0,5).map(x=>`<tr><td><b>${esc(x.title)}</b><br><small class="muted">${esc(x.subject)}</small></td><td>${kind(x.kind)}</td><td>${fd(x.deadline)}<br><small class="muted">${dueTxt(x.deadline)}</small></td><td>${chip(x.risk)}</td></tr>`).join('')):empty('No pending assignments.'),'<a class="small" href="#" data-go="Smart Study">Open Smart Study</a>')}${box('Recent notices',an.length?an.slice(0,3).map(x=>`<div class="item"><span><b>${esc(x.title)}</b><br><span class="small muted">${esc(x.body).slice(0,110)}</span></span><span class="ts">${ft(x.ts).split(',')[0]}</span></div>`).join(''):empty('No announcements yet.'),'<a class="small" href="#" data-go="Notices">All notices</a>')}</div>`;
+ $$('[data-go]').forEach(t=>t.onclick=e=>{e.preventDefault();show(t.dataset.go)})};
+V['student:Attendance']=async()=>$('#main').innerHTML=head('Attendance')+attHTML(await api('/student/attendance'));
+V['student:Fees']=async()=>$('#main').innerHTML=head('Fee Structure')+feeHTML(await api('/student/fees'));
+V['student:Results']=async()=>{const [r,sm]=await Promise.all([api('/student/results'),api('/student/summary')]);$('#main').innerHTML=head('Examination Results')+resHTML(r,sm)};
+const ttPal=['#1d4ed8','#18794e','#b7791f','#c53030','#6d4bd0','#0e7c86','#8a4b2a'];
+V['student:Timetable']=async()=>{const t=await api('/student/timetable'),now=new Date(),ti=(now.getDay()+6)%7,nm=now.getHours()*60+now.getMinutes(),mins=s=>+s.slice(0,2)*60+ +s.slice(3);let nx=null;
+ for(let o=0;o<7&&!nx;o++){const c=t.filter(r=>r.day===DAYS[(ti+o)%7]&&(o>0||mins(r.start)>nm)).sort((a,b)=>a.start<b.start?-1:1)[0];if(c)nx={...c,o}}
+ $('#main').innerHTML=head('Weekly Timetable')+(nx?`<div class="tagline" style="margin-bottom:16px">Next class: <b>${esc(nx.subject)}</b>, ${nx.o==0?'today':nx.o==1?'tomorrow':nx.day} at ${nx.start}${nx.room?' ('+esc(nx.room)+')':''}</div>`:'')+
+ (t.length?`<div class="tt">${DAYS.map((d,i)=>{const x=t.filter(r=>r.day===d).sort((a,b)=>a.start<b.start?-1:1);return `<div class="day${i==ti?' today':''}"><h4>${d}${i==ti?' (Today)':''}</h4>${x.length?x.map(r=>`<div class="cls" style="border-color:${ttPal[SUBJ.indexOf(r.subject)%ttPal.length]}"><b>${esc(r.subject)}</b>${r.start} - ${r.end}<br><small class="muted">${esc(r.room||'')}${r.room&&r.teacher?' | ':''}${esc(r.teacher||'')}</small></div>`).join(''):'<div class="empty">No classes</div>'}</div>`}).join('')}</div>`:empty('No classes scheduled.'))};
+// ---- Smart Study (student only)
+const SSTABS=['Assignments','Daily Planner','Progress','Focus Timer'];let ssTab='Assignments',ssKind='college',editId=null;const SS={};
+V['student:Smart Study']=async()=>{$('#main').innerHTML=head('Smart Study Management','Your private planning space. Parents and teachers cannot see any of it.')+`<div class="subtabs">${SSTABS.map(t=>`<button data-t="${t}" class="${t===ssTab?'on':''}">${t}</button>`).join('')}</div><div id="ssb"></div>`;
+ $('.subtabs').onclick=e=>{const t=e.target.dataset.t;if(t){ssTab=t;editId=null;V['student:Smart Study']()}};await SS[ssTab]()};
+SS['Assignments']=async()=>{$('#ssb').innerHTML=`<div class="seg"><button data-k="college" class="${ssKind==='college'?'on':''}">College assignments</button><button data-k="personal" class="${ssKind==='personal'?'on':''}">My assignments</button></div><div id="ak"></div>`;
+ $('#ssb .seg').onclick=e=>{const k=e.target.dataset.k;if(k){ssKind=k;editId=null;SS.Assignments()}};await(ssKind==='college'?collegeView():personalView())};
+async function collegeView(){const as=await api('/student/study/assignments');
+ $('#ak').innerHTML=box('College assignments',(as.length?tbl(['Title','Subject','Assigned by','Deadline','Est. hours','Priority','Status','Risk'],as.map(a=>`<tr data-id="${a.id}"><td><b>${esc(a.title)}</b></td><td>${esc(a.subject)}</td><td>${esc(a.teacher||'')}</td><td>${fd(a.deadline)}<br><small class="muted">${dueTxt(a.deadline)}</small></td><td>${a.est_hours}</td><td>${sel(PR,a.priority,'pri')}</td><td>${sel(ST,a.status,'st')}</td><td>${chip(a.risk)}</td></tr>`).join('')):empty('No assignments from your teachers yet.'))+
+  '<p class="muted small">Title, subject, deadline and estimate are set by the college and cannot be edited or deleted. You can update your own priority and progress.</p>','<span class="tag">Assigned by teachers</span>');
+ $$('#ak tr[data-id]').forEach(tr=>tr.onchange=async()=>{try{await api('/student/study/assignments/'+tr.dataset.id,'PATCH',{status:tr.querySelector('.st').value,priority:tr.querySelector('.pri').value});SS.Assignments()}catch(e){alert(e.message)}})}
+async function personalView(){const as=await api('/student/personal-assignments'),e=as.find(x=>x.id===editId)||{},cur=!e.subject||e.subject==='Personal'?'Personal / Other':e.subject;
+ $('#ak').innerHTML=box(editId?'Edit assignment':'Add a personal assignment',`<div class="form"><label>Title<input id="pt" maxlength="120" value="${esc(e.title||'')}"></label><label>Subject<select id="ps">${['Personal / Other',...SUBJ].map(s=>`<option${s===cur?' selected':''}>${esc(s)}</option>`).join('')}</select></label><label>Deadline<input id="pdl" type="date" value="${e.deadline||ymd(new Date(Date.now()+6048e5))}"></label><label>Estimated hours<input id="peh" type="number" min="0.25" max="100" step="0.25" value="${e.est_hours||1}"></label><label>Priority<select id="pp">${PR.map(p=>`<option${p===(e.priority||'Medium')?' selected':''}>${p}</option>`).join('')}</select></label><label class="wide">Notes (optional)<input id="pn" maxlength="1000" value="${esc(e.notes||'')}"></label></div><div class="row"><button id="psv">${editId?'Save changes':'Add assignment'}</button>${editId?'<button id="pcx" class="sec">Cancel</button>':''}<span id="pm"></span></div>`)+
+ box('My assignments',as.length?tbl(['Title','Subject','Deadline','Est. hours','Priority','Status','Risk',''],as.map(a=>`<tr data-id="${a.id}"><td><b>${esc(a.title)}</b>${a.notes?`<br><small class="muted">${esc(a.notes)}</small>`:''}</td><td>${esc(a.subject)}</td><td>${fd(a.deadline)}<br><small class="muted">${dueTxt(a.deadline)}</small></td><td>${a.est_hours}</td><td>${sel(PR,a.priority,'pri')}</td><td>${sel(ST,a.status,'st')}</td><td>${chip(a.risk)}</td><td style="white-space:nowrap"><button class="sec sm" data-e="${a.id}">Edit</button> <button class="danger sm" data-d="${a.id}">Delete</button></td></tr>`).join('')):empty('You have not added any personal assignments yet.'),'<span class="tag">Visible only to you</span>');
+ $('#psv').onclick=async()=>{const s=$('#ps').value,b={title:$('#pt').value,subject:s==='Personal / Other'?'Personal':s,deadline:$('#pdl').value,est_hours:+$('#peh').value,priority:$('#pp').value,notes:$('#pn').value};
+  try{editId?await api('/student/personal-assignments/'+editId,'PATCH',b):await api('/student/personal-assignments','POST',b);editId=null;SS.Assignments()}catch(x){$('#pm').innerHTML='<span class="bad">'+esc(x.message)+'</span>'}};
+ if(editId)$('#pcx').onclick=()=>{editId=null;SS.Assignments()};
+ $$('[data-e]').forEach(b=>b.onclick=()=>{editId=+b.dataset.e;SS.Assignments()});
+ $$('[data-d]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this assignment? This cannot be undone.'))return;try{await api('/student/personal-assignments/'+b.dataset.d,'DELETE');editId=null;SS.Assignments()}catch(x){alert(x.message)}});
+ $$('#ak tr[data-id]').forEach(tr=>tr.onchange=async()=>{try{await api('/student/personal-assignments/'+tr.dataset.id,'PATCH',{status:tr.querySelector('.st').value,priority:tr.querySelector('.pri').value});SS.Assignments()}catch(x){alert(x.message)}})}
+SS['Daily Planner']=async()=>{$('#ssb').innerHTML=box('Daily study planner',`<div class="row"><label class="inl">Date<input type="date" id="pd" value="${TODAY()}"></label><label class="inl">Hours available<input type="number" id="ph" min="0.5" max="16" step="0.5" value="2" style="width:110px"></label><button id="gen">Generate plan</button><button id="sv" class="sec">Save my edits</button></div>
+ <p class="muted small">How it works: each task needs (remaining hours divided by days left) today to finish on time. Urgent work is scheduled first (overdue, nearest deadline, higher priority). Exam preparation is added within 7 days of an examination, and any spare time goes to getting ahead. A plan never exceeds your hours and updates automatically when your progress changes. This is a rule-based calculation, not AI.</p><div id="plan"></div><p id="pm"></p>`)+
+ box('Workload forecast (what-if)',`<div class="wf"><div class="ctl"><div class="small muted">If I can study</div><div class="big"><span id="wv">2</span> h</div><div class="small muted" style="margin-bottom:12px">per day over the next 14 days</div><input type="range" id="wh" min="0.5" max="8" step="0.5" value="2"><div class="small muted" style="margin-top:16px">Your learned pace</div><div class="small" id="fc"></div></div>
+ <div><div class="wc" id="hm"></div><div class="fx" id="fx"></div><div class="leg"><span><i style="background:var(--blue)"></i>Light day</span><span><i style="background:#c58a12"></i>Busy day</span><span><i style="background:var(--bad)"></i>Fully booked</span><span>Bars show study hours needed per day</span></div><div id="rk" style="margin-top:12px"></div></div></div>`);
+ const tot=()=>{const t=$$('.hr').reduce((s,i)=>s+(+i.value||0),0),H=+$('#ph').value,el=$('#tot');if(el)el.innerHTML=`Planned <b>${+t.toFixed(2)} h</b> of ${H} h available`+(t>H+1e-9?' <span class="bad">(more than your available hours)</span>':'')};
+ const draw=r=>{const p=r.plan||[];$('#plan').innerHTML=(r.edited?'<p class="tagline">You edited this plan. Use Generate plan to rebuild it from your current assignments.</p>':'')+(r.missing&&r.missing.length?`<p class="warnline">Not in your edited plan: ${r.missing.map(esc).join(', ')}</p>`:'')+
+  (p.length?tbl(['Task','Type','Hours','Why it is scheduled'],p.map(x=>`<tr><td>${esc(x.title)}</td><td>${kind(x.kind)}</td><td><input class="hr" type="number" min="0" max="16" step="0.25" value="${x.hours}" data-k="${x.kind}" data-id="${x.assignment_id}" data-w="${esc(x.why||'')}"></td><td class="small muted">${esc(x.why||'')}</td></tr>`).join(''))+'<p id="tot" class="small"></p>':empty('Nothing to schedule for this day. All work is complete.'));tot()};
+ const load=async()=>{$('#pm').textContent='';try{const r=await api('/student/study/plan/'+$('#pd').value);$('#ph').value=r.hours;draw(r)}catch(e){$('#plan').innerHTML=empty('No plan saved for this date. Enter your available hours and generate one.')}};
+ const post=async b=>{try{const r=await api('/student/study/plan','POST',b);draw(r);$('#pm').innerHTML='<span class="ok">Plan saved.</span>'}catch(e){$('#pm').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}};
+ $('#pd').onchange=load;$('#ph').oninput=tot;$('#plan').oninput=tot;
+ $('#gen').onclick=()=>post({date:$('#pd').value,hours:+$('#ph').value});
+ $('#sv').onclick=()=>post({date:$('#pd').value,hours:+$('#ph').value,plan:$$('.hr').map(i=>({kind:i.dataset.k,assignment_id:+i.dataset.id,hours:+i.value,why:i.dataset.w}))});
+ const ins=async()=>{const h=+$('#wh').value||2;$('#wv').textContent=h;let r;try{r=await api('/student/study/insights?hours='+h)}catch(e){$('#rk').innerHTML='<span class="bad">'+esc(e.message)+'</span>';return}
+  $('#hm').innerHTML=r.workload.map(w=>{const p=w.hours/h,c=p>=.99?'var(--bad)':p>=.5?'#c58a12':'var(--blue)';return `<div class="b"><span>${w.hours||''}</span><i style="height:${Math.max(2,Math.round(Math.min(1,p)*120))}px;background:${c}"></i></div>`}).join('');
+  $('#fx').innerHTML=r.workload.map(w=>{const d=new Date(w.date+'T00:00:00');return `<span>${d.toLocaleDateString('en-IN',{weekday:'narrow'})}<br><b>${d.getDate()}</b></span>`}).join('');
+  $('#rk').innerHTML=r.risks.length?r.risks.map(x=>`<div class="item" style="padding:8px 2px"><span class="small">${esc(x.title)}${x.unfinished>0?' <span class="muted">('+x.unfinished+' h will not fit)</span>':''}</span>${chip(x.risk)}</div>`).join(''):'<span class="muted small">No pending work.</span>';
+  $('#fc').innerHTML=r.factors.length?r.factors.map(f=>esc(f.subject)+' x'+f.factor).join('<br>'):'Complete college assignments with the focus timer and the planner will learn your pace.'};
+ $('#wh').oninput=ins;ins();await load()};
+SS['Progress']=async()=>{const p=await api('/student/study/progress'),mx=Math.max(60,...p.week.map(w=>w.minutes));
+ $('#ssb').innerHTML=`<div class="kpis">${kpi('Completion',p.percent+'%',p.completed+' of '+(p.completed+p.pending)+' assignments','ok')}${kpi('Pending',p.pending)}${kpi('Focus today',p.today_minutes+' min')}${kpi('Focus this week',p.week_minutes+' min',p.focus_sessions+' sessions in total')}</div>`+
+ box('Daily focus time, last 7 days',`<div class="chart">${p.week.map(w=>`<div class="col"><span>${w.minutes}</span><div style="height:${w.minutes/mx*140}px"></div><small>${new Date(w.date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short'})}</small></div>`).join('')}</div>`,'<span class="muted small">minutes</span>')+
+ box('Progress by subject',p.subjects.length?tbl(['Subject','Completed','Total','Completion',''],p.subjects.map(s=>`<tr><td>${esc(s.subject)}</td><td>${s.completed}</td><td>${s.total}</td><td>${s.percent}%</td><td>${bar(s.percent,'var(--ok)')}</td></tr>`).join('')):empty('No assignments yet.'))+
+ box('College and personal work',tbl(['Type','Completed','Total'],`<tr><td>${kind('college')}</td><td>${p.college.completed}</td><td>${p.college.total}</td></tr><tr><td>${kind('personal')}</td><td>${p.personal.completed}</td><td>${p.personal.total}</td></tr>`))};
+const T={on:false,mode:'study',fs:25,fb:5,full:1500,left:1500,end:0,sel:'',msg:''};let ttick=null;
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function tdraw(){const el=$('#timer');if(!el)return;el.textContent=mmss(T.left);$('#tmode').textContent=T.mode==='study'?'Focus session':'Break';$('#t1').textContent=T.on?'Pause':(T.left<T.full?'Resume':'Start');$('#tm').textContent=T.msg}
+function tstep(){T.left=Math.max(0,Math.round((T.end-Date.now())/1000));tdraw();if(T.left>0)return;clearInterval(ttick);T.on=false;
+ if(T.mode==='study'){const [k,id]=T.sel?T.sel.split(':'):[];api('/student/study/focus','POST',{minutes:T.fs,kind:k||'college',assignment_id:id?+id:null}).then(()=>{T.msg='Focus session recorded. Start your break.';if($('#fh'))SS['Focus Timer']();else tdraw()}).catch(e=>{T.msg=e.message;tdraw()});T.mode='break';T.full=T.left=T.fb*60}
+ else{T.mode='study';T.full=T.left=T.fs*60;T.msg='Break finished.'}tdraw()}
+SS['Focus Timer']=async()=>{const [col,per,hist]=await Promise.all([api('/student/study/assignments'),api('/student/personal-assignments'),api('/student/study/focus')]);
+ const o=[...col.filter(x=>x.status!=='Completed').map(x=>`<option value="college:${x.id}"${T.sel==='college:'+x.id?' selected':''}>${esc(x.title)} (College)</option>`),...per.filter(x=>x.status!=='Completed').map(x=>`<option value="personal:${x.id}"${T.sel==='personal:'+x.id?' selected':''}>${esc(x.title)} (Personal)</option>`)].join('');
+ $('#ssb').innerHTML=box('Focus timer',`<div class="row"><label class="inl">Study (minutes)<input id="fs" type="number" min="1" max="240" value="${T.fs}" style="width:100px"></label><label class="inl">Break (minutes)<input id="fb" type="number" min="1" max="60" value="${T.fb}" style="width:100px"></label><label class="inl">Working on<select id="fa"><option value="">No assignment selected</option>${o}</select></label></div>
+  <div class="muted small" id="tmode"></div><div id="timer"></div><div class="row"><button id="t1">Start</button><button id="t2" class="sec">Reset</button><span id="tm" class="muted"></span></div>`)+
+  box('Study session history',hist.length?tbl(['Date and time','Assignment','Type','Minutes'],hist.map(h=>`<tr><td>${ft(h.ts)}</td><td>${esc(h.title||'No assignment')}</td><td>${h.kind||''}</td><td>${h.minutes}</td></tr>`).join(''))+'<span id="fh"></span>':empty('No focus sessions yet.<span id="fh"></span>'));
+ const idle=()=>!T.on&&T.mode==='study'&&T.left===T.full,cl=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||a));
+ const cfg=()=>{T.fs=cl($('#fs').value,1,240);T.fb=cl($('#fb').value,1,60);T.sel=$('#fa').value;if(idle())T.full=T.left=T.fs*60;tdraw()};$('#fs').onchange=$('#fb').onchange=$('#fa').onchange=cfg;
+ $('#t1').onclick=()=>{if(T.on){clearInterval(ttick);T.on=false;tdraw();return}cfg();T.on=true;T.end=Date.now()+T.left*1000;T.msg='';clearInterval(ttick);ttick=setInterval(tstep,500);tdraw()};
+ $('#t2').onclick=()=>{clearInterval(ttick);T.on=false;T.mode='study';T.msg='';T.full=T.left=T.fs*60;tdraw()};tdraw()};
+// ---- parent
+V['parent:Overview']=async()=>{const ch=await api('/parent/children');if(!ch.length){$('#main').innerHTML=head('Overview')+empty('No linked children.');return}
+ $('#main').innerHTML=head('Child Overview','Read-only view of your child\'s academic records.')+`<div class="box"><div class="row" style="margin:0"><label class="inl">Select child<select id="ch">${ch.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label></div></div><div id="cd"></div>`;
+ const load=async()=>{try{const id=$('#ch').value,[a,r,f,sm,ex]=await Promise.all(['attendance','results','fees','summary','exams'].map(w=>api(`/parent/children/${id}/${w}`)));
+  $('#cd').innerHTML='<h3 style="margin:8px 0 10px">Attendance</h3>'+attHTML(a)+'<h3 style="margin:8px 0 10px">Examination results</h3>'+resHTML(r,sm)+box('Upcoming examinations',examTable(ex))+'<h3 style="margin:8px 0 10px">Fees</h3>'+feeHTML(f)}catch(e){$('#cd').innerHTML='<p class="bad">'+esc(e.message)+'</p>'}};$('#ch').onchange=load;load()};
+// ---- teacher
+V['teacher:Overview']=async()=>{const [st,ex,as,tt]=await Promise.all([api('/teacher/students'),api('/teacher/exams'),api('/teacher/assignments'),api('/teacher/timetable')]);
+ const dn=DAYS[(new Date().getDay()+6)%7],today=tt.filter(r=>r.day===dn).sort((a,b)=>a.start<b.start?-1:1),draft=ex.filter(e=>!e.published&&e.marked>0);
+ $('#main').innerHTML=head('Welcome, '+esc(me.name),new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+
+ `<div class="kpis">${kpi('Students',st.length,'in your batches')}${kpi('Classes today',today.length)}${kpi('Results awaiting publication',draft.length,'',draft.length?'warn':'ok','Exams')}${kpi('Active assignments',as.filter(a=>a.deadline>=TODAY()).length,'','','Assignments')}</div>`+
+ `<div class="cols">${box('Today\'s classes',today.length?tbl(['Time','Subject','Room'],today.map(r=>`<tr><td>${r.start} - ${r.end}</td><td>${esc(r.subject)}</td><td class="small">${esc(r.room||'')}</td></tr>`).join('')):empty('No classes today.'))}${box('Recent examinations',ex.length?tbl(['Examination','Subject','Date','Status'],ex.slice(0,6).map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.subject)}</td><td>${fd(e.date)}</td><td>${chip(e.published?'Published':'Draft')}</td></tr>`).join('')):empty('No examinations yet.'))}</div>`;
+ $$('[data-go]').forEach(t=>t.onclick=()=>show(t.dataset.go))};
+V['teacher:Attendance']=async()=>{const st=await api('/teacher/students');
+ $('#main').innerHTML=head('Attendance','Mark attendance subject-wise. Parents are notified automatically when a student is marked absent.')+box('Class details',`<div class="row" style="margin:0"><label class="inl">Date<input type="date" id="ad" value="${TODAY()}"></label><label class="inl">Subject<select id="asj">${SUBJ.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label></div>`)+
+ box('Students ('+st.length+')',tbl(['Sr No','Student','Status'],st.map((s,i)=>`<tr data-id="${s.id}"><td>${i+1}</td><td>${esc(s.name)}</td><td><select class="as"><option value="">Not marked</option><option>Present</option><option>Absent</option><option>Late</option></select></td></tr>`).join(''))+`<div class="row"><button id="allp" class="sec">Mark all present</button><button id="sva">Save attendance</button><span id="am"></span></div>`);
+ const load=async()=>{$('#am').textContent='';const ex=await api(`/teacher/attendance?date=${$('#ad').value}&subject=${encodeURIComponent($('#asj').value)}`),m=Object.fromEntries(ex.map(x=>[x.student_id,x.status]));
+  $$('tr[data-id]').forEach(tr=>tr.querySelector('select').value=m[tr.dataset.id]||'')};
+ $('#ad').onchange=$('#asj').onchange=()=>load().catch(e=>$('#am').innerHTML='<span class="bad">'+esc(e.message)+'</span>');
+ $('#allp').onclick=()=>$$('.as').forEach(s=>{if(!s.value)s.value='Present'});
+ $('#sva').onclick=async()=>{const rows=$$('tr[data-id]').filter(tr=>tr.querySelector('select').value);let ok=0,err='';
+  await Promise.all(rows.map(tr=>api('/teacher/attendance','POST',{student_id:+tr.dataset.id,date:$('#ad').value,subject:$('#asj').value,status:tr.querySelector('select').value}).then(()=>ok++).catch(e=>err=e.message)));
+  $('#am').innerHTML=err?`<span class="bad">${esc(err)}</span>`:`<span class="ok">Saved ${ok} record(s).</span>`};load().catch(e=>$('#am').innerHTML='<span class="bad">'+esc(e.message)+'</span>')};
+let examOpen=null;
+V['teacher:Exams']=async()=>{if(examOpen)return openExam(examOpen);const [st,ex]=await Promise.all([api('/teacher/students'),api('/teacher/exams')]);
+ $('#main').innerHTML=head('Examinations and Marks')+box('Create examination',`<div class="form"><label>Batch<select id="eb">${bopt(st)}</select></label><label>Examination name<input id="en" maxlength="80"></label><label>Subject<select id="es">${SUBJ.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label><label>Maximum marks<input id="em" type="number" min="1" value="25"></label><label>Date<input id="ed" type="date" value="${TODAY()}"></label></div><div class="row"><button id="ec">Create examination</button><span id="xm"></span></div>`)+
+  box('Examinations',ex.length?tbl(['Examination','Subject','Date','Maximum','Marks entered','Status',''],ex.map(e=>`<tr><td><b>${esc(e.name)}</b></td><td>${esc(e.subject)}</td><td>${fd(e.date)}</td><td>${e.max_marks}</td><td>${e.marked} / ${e.students}</td><td>${chip(e.published?'Published':'Draft')}</td><td><button class="sec sm" data-open="${e.id}">Enter / view marks</button></td></tr>`).join('')):empty('No examinations yet.'));
+ $('#ec').onclick=async()=>{try{const r=await api('/teacher/exams','POST',{batch_id:+$('#eb').value,name:$('#en').value,subject:$('#es').value,max_marks:+$('#em').value,date:$('#ed').value});examOpen=r.id;V['teacher:Exams']()}catch(e){$('#xm').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}};
+ $$('[data-open]').forEach(b=>b.onclick=()=>{examOpen=+b.dataset.open;V['teacher:Exams']()})};
+async function openExam(id){const r=await api(`/teacher/exams/${id}/marks`),e=r.exam;
+ $('#main').innerHTML=head(esc(e.name)+' - '+esc(e.subject),`${fd(e.date)} | Maximum marks ${e.max_marks} | ${e.published?'Published':'Draft (not visible to students and parents)'}`)+
+ box('Marks',tbl(['Sr No','Student','Marks','%','Remark'],r.rows.map((s,i)=>`<tr data-id="${s.student_id}"><td>${i+1}</td><td>${esc(s.name)}</td><td><input class="mk" type="number" min="0" max="${e.max_marks}" step="0.5" value="${s.marks??''}" style="width:90px"></td><td class="pc">${s.marks!=null?(100*s.marks/e.max_marks).toFixed(1):''}</td><td><input class="rm" maxlength="300" value="${esc(s.remark||'')}" style="width:100%;min-width:200px"></td></tr>`).join(''))+
+ `<div class="row"><button id="back" class="sec">Back to examinations</button><button id="svm">Save marks</button>${e.published?'<span class="chip Published">Published</span>':'<button id="pub" class="sec">Publish results</button>'}<span id="xx"></span></div>`);
+ const msg=(t,ok)=>$('#xx').innerHTML=`<span class="${ok?'ok':'bad'}">${esc(t)}</span>`;
+ $('#main').oninput=ev=>{if(ev.target.classList.contains('mk')){const tr=ev.target.closest('tr');tr.querySelector('.pc').textContent=ev.target.value===''?'':(100*ev.target.value/e.max_marks).toFixed(1)}};
+ $('#back').onclick=()=>{examOpen=null;$('#main').oninput=null;V['teacher:Exams']()};
+ const save=async()=>{let ok=0,err='';await Promise.all($$('tr[data-id]').filter(tr=>tr.querySelector('.mk').value!=='').map(tr=>api(`/teacher/exams/${id}/marks`,'POST',{student_id:+tr.dataset.id,marks:+tr.querySelector('.mk').value,remark:tr.querySelector('.rm').value}).then(()=>ok++).catch(x=>err=x.message)));
+  if(err){msg(err);return false}msg(`Saved marks for ${ok} student(s).`,1);return true};
+ $('#svm').onclick=save;if($('#pub'))$('#pub').onclick=async()=>{if(!confirm('Publish results? Students and parents will be notified.'))return;if(await save()){try{await api(`/teacher/exams/${id}/publish`,'POST');openExam(id)}catch(x){msg(x.message)}}}}
+V['teacher:Assignments']=async()=>{const [st,as]=await Promise.all([api('/teacher/students'),api('/teacher/assignments')]);
+ $('#main').innerHTML=head('Assignments','Assignments appear in each student\'s Assignment Manager. Their personal study plans remain private.')+box('Create assignment',`<div class="form"><label>Batch<select id="ab">${bopt(st)}</select></label><label>Title<input id="at" maxlength="120"></label><label>Subject<select id="as">${SUBJ.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label><label>Deadline<input id="adl" type="date" value="${ymd(new Date(Date.now()+6048e5))}"></label><label>Estimated hours<input id="ah" type="number" step="0.5" min="0.25" value="2"></label><label>Priority<select id="ap"><option>Low</option><option selected>Medium</option><option>High</option></select></label></div><div class="row"><button id="ac">Send to batch</button><span id="am"></span></div>`)+
+  box('Assignments given',as.length?tbl(['Title','Subject','Deadline','Estimate','Priority'],as.map(a=>`<tr><td><b>${esc(a.title)}</b></td><td>${esc(a.subject)}</td><td>${fd(a.deadline)}</td><td>${a.est_hours} h</td><td>${chip(a.priority)}</td></tr>`).join('')):empty('No assignments yet.'));
+ $('#ac').onclick=async()=>{try{await api('/teacher/assignments','POST',{batch_id:+$('#ab').value,title:$('#at').value,subject:$('#as').value,deadline:$('#adl').value,est_hours:+$('#ah').value,priority:$('#ap').value});V['teacher:Assignments']()}catch(e){$('#am').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}};
+V['teacher:Timetable']=async()=>{const [st,tt]=await Promise.all([api('/teacher/students'),api('/teacher/timetable')]);
+ $('#main').innerHTML=head('Timetable')+box('Add a class',`<div class="form"><label>Batch<select id="tb">${bopt(st)}</select></label><label>Day<select id="td">${DAYS.map(d=>`<option>${d}</option>`).join('')}</select></label><label>Start<input id="ts" type="time" value="16:00"></label><label>End<input id="te" type="time" value="17:00"></label><label>Subject<select id="tj">${SUBJ.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label><label>Room<input id="tr" maxlength="60"></label></div><div class="row"><button id="tk">Add class</button><span id="tm" class="muted">Students are notified automatically.</span></div>`)+
+  box('Current timetable',tt.length?tbl(['Day','Time','Subject','Room',''],DAYS.flatMap(d=>tt.filter(r=>r.day===d).sort((a,b)=>a.start<b.start?-1:1)).map(r=>`<tr><td>${r.day}</td><td>${r.start} - ${r.end}</td><td>${esc(r.subject)}</td><td>${esc(r.room||'')}</td><td><button class="danger sm" data-del="${r.id}">Remove</button></td></tr>`).join('')):empty('No classes scheduled.'));
+ $('#tk').onclick=async()=>{try{await api('/teacher/timetable','POST',{batch_id:+$('#tb').value,day:$('#td').value,start:$('#ts').value,end:$('#te').value,subject:$('#tj').value,room:$('#tr').value});V['teacher:Timetable']()}catch(e){$('#tm').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}};
+ $$('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this class from the timetable?'))return;try{await api('/teacher/timetable/'+b.dataset.del,'DELETE');V['teacher:Timetable']()}catch(e){alert(e.message)}})};
+// ---- student assistant (rule-based portal help, not AI; students only)
+const BOTQ=['What is my attendance?','How much fee is pending?','What is due this week?','What are my classes today?','What are my results?','What should I study today?','How does the study planner work?'];let botReady=false;
+const botAdd=(t,who)=>{const m=$('#botm');m.innerHTML+=`<div class="bm ${who}">${esc(t).replace(/\n/g,'<br>')}</div>`;m.scrollTop=m.scrollHeight};
+const botChips=l=>{$('#botc').innerHTML=(l||[]).map(x=>`<button class="chipb" data-q="${esc(x)}">${esc(x)}</button>`).join('')};
+async function botAsk(text){text=(text||'').trim();if(!text)return;botAdd(text,'u');$('#boti').value='';botChips([]);
+ try{const r=await api('/student/assistant','POST',{message:text});botAdd(r.reply,'b');botChips(r.suggestions)}catch(e){botAdd(e.message,'b')}}
+function mountAssistant(){if(botReady)return;botReady=true;const w=document.createElement('div');w.id='bot';
+ w.innerHTML='<button id="botb">Ask Assistant</button><div id="botp" hidden><div class="bh2"><div><b>Portal Assistant</b><small>Answers about your own records and how to use this portal. Rule-based help, not AI.</small></div><button id="botx">Close</button></div><div id="botm"></div><div id="botc"></div><div class="bi"><input id="boti" maxlength="300" placeholder="Type your question" autocomplete="off"><button id="bots">Send</button></div></div>';
+ document.body.appendChild(w);
+ $('#botb').onclick=()=>{const p=$('#botp');p.hidden=!p.hidden;if(!p.hidden&&$('#boti').focus)$('#boti').focus()};$('#botx').onclick=()=>{$('#botp').hidden=true};
+ $('#bots').onclick=()=>botAsk($('#boti').value);$('#boti').onkeydown=e=>{if(e.key==='Enter')botAsk($('#boti').value)};
+ $('#botc').onclick=e=>{const q=e.target.dataset&&e.target.dataset.q;if(q)botAsk(q)};
+ botAdd('Hello, '+me.name.split(' ')[0]+'. I can answer questions about your attendance, fees, results, timetable, assignments and how to use this portal.','b');botChips(BOTQ)}
+api('/me').then(start).catch(()=>{});
+</script></body></html>
